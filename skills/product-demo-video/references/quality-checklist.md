@@ -34,10 +34,11 @@
 ## 5. Voice-over
 
 - [ ] A narração utiliza o idioma e a voz definidos.
-- [ ] A pronúncia de nomes, siglas e termos técnicos está correta.
-- [ ] O tom e o ritmo são consistentes entre as cenas.
-- [ ] O áudio está livre de cortes, distorções e ruídos indesejados.
-- [ ] O volume permanece consistente durante todo o vídeo.
+- [ ] A pronúncia de nomes, siglas e termos técnicos está correta (siglas expandidas quando soarem mais naturais na fala).
+- [ ] O tom e o ritmo são consistentes, claros e adequados ao público-alvo entre todas as cenas.
+- [ ] Todos os áudios individuais foram ouvidos/conferidos antes do render final.
+- [ ] O áudio está livre de cortes, distorções e ruídos indesejados (piso de ruído `p05_floor <= -55 dBFS` e pico `< -0,5 dBFS`).
+- [ ] O volume permanece consistente durante todo o vídeo (variação de RMS ativo entre cenas `<= 3 dB`).
 
 ## 6. Motion Design & Composition
 
@@ -56,8 +57,10 @@
 - [ ] O arquivo é reproduzível integralmente e sem erros.
 - [ ] A duração final foi validada.
 
-Utilize FFprobe ou ferramenta equivalente para validar
-programaticamente os metadados do arquivo.
+Utilize `scripts/probe-media.py <video.mp4> --count-frames` e
+`scripts/probe-media.py <pasta-de-audios>` (ou FFprobe equivalente) para
+validar programaticamente metadados, decodificação integral de frames,
+consistência de volume e piso de ruído.
 
 ## 8. Deliverables
 
@@ -88,3 +91,4 @@ obrigatórios classificados como FAIL ou NOT VERIFIED.
 
 Corrija os problemas identificados, execute novamente as
 verificações afetadas e apresente o relatório final ao usuário.
+

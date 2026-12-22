@@ -27,10 +27,11 @@ npx skills use aflume-labs/product-demo-video@product-demo-video --agent claude-
 O ambiente precisa atender aos requisitos abaixo para executar o fluxo completo:
 
 - Código-fonte da aplicação disponível e rodando localmente.
+- Node.js e Python 3 para os scripts auxiliares da skill.
 - Agent Screenplay ou Playwright para captura de tela.
 - ElevenLabs com credenciais configuradas para geração da narração.
 - Remotion para composição das cenas, animações e renderização do vídeo.
-- FFprobe para validação técnica dos metadados do arquivo MP4.
+- FFmpeg e FFprobe no `PATH` ou no pacote `@remotion/compositor-*` para transcodificação e validação técnica de áudio e vídeo.
 
 ## Fluxo de produção
 
@@ -38,8 +39,18 @@ A skill executa quatro etapas sequenciais definidas em [SKILL.md](skills/product
 
 1. Preparação. O agente identifica o produto e o público, executa a aplicação localmente, valida ferramentas e credenciais, prepara dados fictícios e monta o storyboard.
 2. Aprovação do storyboard. O agente apresenta o storyboard e o plano de produção ao usuário e aguarda confirmação antes de gravar.
-3. Execução. O agente grava os fluxos reais da interface, gera o áudio individual de cada cena, monta a composição no Remotion, apresenta uma prévia para aprovação e renderiza o vídeo final em MP4 com resolução padrão de 1920x1080.
-4. Verificação de qualidade. O agente revisa a entrega com base em [references/quality-checklist.md](skills/product-demo-video/references/quality-checklist.md) e corrige itens reprovados antes de encerrar.
+3. Execução. O agente grava os fluxos reais da interface, faz audição de vozes e gera a narração por cena, monta a composição no Remotion, apresenta uma prévia para aprovação e renderiza o vídeo final em MP4 com resolução padrão de 1920x1080.
+4. Verificação de qualidade. O agente executa [probe-media.py](skills/product-demo-video/scripts/probe-media.py) nos áudios e no vídeo final, revisa cada item de [quality-checklist.md](skills/product-demo-video/references/quality-checklist.md) e corrige itens reprovados antes de encerrar.
+
+## Recursos incluídos
+
+A skill inclui scripts, utilitários e checklist prontos para uso pelo agente:
+
+- [scripts/playwright-cursor.mjs](skills/product-demo-video/scripts/playwright-cursor.mjs). Injeta cursor SVG com clique discreto em gravações Playwright e transcodifica WebM para MP4 H.264 compatível com Remotion.
+- [scripts/elevenlabs-voice.mjs](skills/product-demo-video/scripts/elevenlabs-voice.mjs). Faz audição comparativa de vozes (`audition`) e gera os áudios finais por cena com request stitching (`generate`).
+- [scripts/probe-media.py](skills/product-demo-video/scripts/probe-media.py). Valida metadados, decodificação integral de frames (`--count-frames`), RMS ativo, pico e piso de ruído via FFmpeg e FFprobe.
+- [assets/remotion/camera.ts](skills/product-demo-video/assets/remotion/camera.ts). Utilitário neutro de câmera para Remotion com zoom e pan suaves e clamp automático de bordas.
+- [references/quality-checklist.md](skills/product-demo-video/references/quality-checklist.md). Lista de critérios obrigatórios de qualidade e formato do relatório final.
 
 ## Entregáveis
 
@@ -62,8 +73,15 @@ Ao final da execução, o agente entrega os arquivos abaixo:
 └── skills/
     └── product-demo-video/
         ├── SKILL.md
-        └── references/
-            └── quality-checklist.md
+        ├── assets/
+        │   └── remotion/
+        │       └── camera.ts
+        ├── references/
+        │   └── quality-checklist.md
+        └── scripts/
+            ├── elevenlabs-voice.mjs
+            ├── playwright-cursor.mjs
+            └── probe-media.py
 ```
 
 ## Licença
